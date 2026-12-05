@@ -81,7 +81,7 @@
   # `dms run`; a systemd service would start it in Plasma too).
   programs.dms-shell = {
     enable = lib.mkDefault config.programs.mango.enable;
-    package = unstable-pkgs.dms-shell;
+    package = unstable-pkgs.dux-shell; # DMS was renamed Dux
     quickshell.package = unstable-pkgs.quickshell;
     systemd.enable = false;
     # These only add helper programs, from stable nixpkgs, too old for DMS
@@ -194,7 +194,7 @@
     ]
     # DMS's helper programs (see programs.dms-shell)
     ++ lib.optionals config.programs.dms-shell.enable (with unstable-pkgs; [
-      dgop # system monitoring
+      dux-gop # system monitoring (formerly dgop)
       matugen # wallpaper-based theming
       cava # audio visualizer
       khal # calendar events
