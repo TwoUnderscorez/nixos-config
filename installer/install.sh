@@ -169,8 +169,10 @@ if [ -z "$system" ]; then
 	# from the live store (auto) and the host's own caches (e.g. attic on the
 	# LAN) too.
 	step "Building $host"
+	# --eval-store auto: the .drv files go to the live store, where nom reads
+	# them for its progress view; outputs still go to /mnt.
 	system=$(build "$flake#nixosConfigurations.$host.config.system.build.toplevel" \
-		--store /mnt \
+		--store /mnt --eval-store auto \
 		--option extra-substituters "auto?trusted=1 $(jq -r '.substituters | join(" ")' "$info")" \
 		--option extra-trusted-public-keys "$(jq -r '.trustedPublicKeys | join(" ")' "$info")")
 fi
