@@ -1,8 +1,9 @@
-# The way into the installer, as the devshell of the small installer flake
-# (flake.nix): it only needs what a plain, still-encrypted fetch of this repo
-# has. It sets up the Yubikey, clones and unlocks the repo (setup.sh), then
-# enters the main flake's installer shell (shell.nix), which can use the
-# whole config. If that fails, this shell stays as a fallback.
+# The way into the installer, loaded by the repo's root default.nix with
+# classic Nix (`sudo nix-shell https://yutk.in/nixos-installer`): it only
+# needs what a plain, still-encrypted fetch of this repo has. It sets up the
+# Yubikey, clones and unlocks the repo (setup.sh), then enters the main
+# flake's installer shell (shell.nix), which can use the whole config. If
+# that fails, this shell stays as a fallback.
 {pkgs}: let
   common = import ./common.nix {inherit pkgs;};
 in

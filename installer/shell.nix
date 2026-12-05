@@ -1,14 +1,10 @@
 # The installer shell: install a host from a stock NixOS live ISO with only
 # the Yubikey and an internet connection (option 1 in README.md). It's the
-# main flake's devShells.installer, so it can use the whole config; you get
-# here through the small installer flake (entry.nix), as root:
+# main flake's devShells.installer, so it can use the whole config. You get
+# here through entry.nix, as root (also to come back later; it skips what's
+# already done):
 #
-#   sudo nix --extra-experimental-features 'nix-command flakes' \
-#     develop 'github:TwoUnderscorez/nixos-config?dir=installer'
-#
-# or, once that has cloned and unlocked the repo, directly:
-#
-#   sudo nix develop /tmp/nixos-config#installer
+#   sudo nix-shell https://yutk.in/nixos-installer
 #
 # It provides `install-host`, `wg-yutkin` and `installer-setup`, and the
 # tools from this flake's nixpkgs (e.g. nixos-generate-config of the release

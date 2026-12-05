@@ -9,7 +9,7 @@ url=git@github.com:TwoUnderscorez/nixos-config.git
 admin_fpr=5DE0642F309B3B5E5968FC57941EC24905321CCF
 
 [ "$(id -u)" = 0 ] || {
-	echo "run the installer shell as root (sudo nix develop ...)" >&2
+	echo "run the installer shell as root: sudo nix-shell https://yutk.in/nixos-installer" >&2
 	exit 1
 }
 

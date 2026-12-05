@@ -32,17 +32,18 @@ Boot any recent NixOS ISO (UEFI), connect to the internet, plug in the
 Yubikey, then:
 
 ```sh
-sudo nix --extra-experimental-features 'nix-command flakes' \
-  develop 'github:TwoUnderscorez/nixos-config?dir=installer'
+sudo nix-shell https://yutk.in/nixos-installer
 ```
 
-That small flake (`installer/flake.nix`) works from a plain, still-encrypted
-fetch. It sets up the Yubikey, clones this repo over SSH into
+That domain redirects to this repo's GitHub tarball, whose root
+`default.nix` is loaded with classic Nix: live ISOs have flakes off, and
+classic Nix doesn't read `flake.lock` (encrypted in a plain fetch). It
+(`installer/entry.nix`) sets up the Yubikey, clones this repo over SSH into
 `/tmp/nixos-config`, unlocks it, then enters the main flake's installer
 shell (`installer/shell.nix`), which can use the whole config. If that shell
 fails to build, you stay in a basic one with the Yubikey, git and the
-checkout, to fix it. To come back later: `sudo nix develop
-/tmp/nixos-config#installer`.
+checkout, to fix it. To come back later, run the same command; it skips what's
+already done.
 
 The installer shell is set up to sign commits with the Yubikey and push, and
 its tools come from the same nixpkgs as the hosts. It prints the commands for:
@@ -53,8 +54,9 @@ its tools come from the same nixpkgs as the hosts. It prints the commands for:
 - `install-host <host>`: builds the host from the checkout and installs it;
   the unlocked repo is copied to `/home/ronyu/nix`.
 
-Only the root `flake.lock` is encrypted (it records the private inputs);
-`installer/flake.lock` must stay plain, or the small flake can't be fetched.
+`default.nix` pins nixpkgs to the main flake's commit, so the installer
+shell reuses that download; keep them together when updating (it works
+either way).
 
 ## After installing
 
