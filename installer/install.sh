@@ -169,9 +169,15 @@ if [ -z "$system" ]; then
 	# from the live store (auto) and the host's own caches (e.g. attic on the
 	# LAN) too.
 	step "Building $host"
-	# --eval-store auto: the .drv files go to the live store, where nom reads
-	# them for its progress view; outputs still go to /mnt.
-	system=$(build "$flake#nixosConfigurations.$host.config.system.build.toplevel" \
+	# The .drv files go to the live store (--eval-store auto), where nom reads
+	# them for its progress view; outputs still go to /mnt. nix build would
+	# copy the .drv files and their sources to /mnt itself, checking
+	# signatures, and paths the live ISO already has (registered without any)
+	# fail that ("lacks a signature by a trusted key"). We just made them, so
+	# copy them unchecked; downloaded and built outputs are still checked.
+	drv=$(nix eval --raw "$flake#nixosConfigurations.$host.config.system.build.toplevel.drvPath")
+	nix copy --no-check-sigs --to /mnt --derivation "$drv"
+	system=$(build "$drv^*" \
 		--store /mnt --eval-store auto \
 		--option extra-substituters "auto?trusted=1 $(jq -r '.substituters | join(" ")' "$info")" \
 		--option extra-trusted-public-keys "$(jq -r '.trustedPublicKeys | join(" ")' "$info")")
