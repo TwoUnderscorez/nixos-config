@@ -11,6 +11,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+# The job only reads the repo; nothing may push or change settings with its token.
+permissions:
+  contents: read
+
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "build"
@@ -23,16 +27,16 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
-      - name: get git-crypt key
+      # The key only ever exists in a private temp file, removed even on failure.
+      - name: unlock git-crypt
         env:
           GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
-        run: echo "$GIT_CRYPT_KEY" | base64 -d > /tmp/git-crypt-key
-
-      - name: unlock git-crypt
-        run: git-crypt unlock /tmp/git-crypt-key
-
-      - name: delete git-crypt key
-        run: rm /tmp/git-crypt-key
+        run: |
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$GIT_CRYPT_KEY" | base64 -d >"$key"
+          git-crypt unlock "$key"
 
       - name: Build ron-laptop
         run: nix build --print-build-logs -o ./ron-laptop .#nixosConfigurations.ron-laptop.config.system.build.toplevel
@@ -45,4 +49,12 @@ jobs:
 
       - name: publish ron-surface
         run: ./support/push-to-attic.sh ./ron-surface
+
+      # The runner keeps its checkout between runs, and git-crypt unlock stores
+      # the key in .git/git-crypt. Re-encrypt and drop it, even if a step failed.
+      - name: lock git-crypt
+        if: always()
+        run: |
+          git-crypt lock --force || true
+          rm -rf .git/git-crypt
 
