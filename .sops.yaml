@@ -1,0 +1,67 @@
+# Recipients for sops-encrypted secrets (decrypted by sops-nix at activation
+# into /run/secrets, never into the Nix store).
+#
+# - admin: Ron's GPG key on the Yubikey; edit a secret with `sops <file>`.
+# - hosts: each machine decrypts only the secrets it uses, with its SSH host
+#   key (/etc/ssh/ssh_host_ed25519_key, backed up in hosts/<host>/; see
+#   installer/README.md). Its age recipient:
+#     ssh-to-age -i hosts/<host>/ssh-host-key.pub
+#
+# After changing recipients run `sops updatekeys <file>` for each affected file.
+keys:
+  - &admin 5DE0642F309B3B5E5968FC57941EC24905321CCF
+  - &clbt-ronyu age1yzsxse0wrlhw3qu9uxf5epdvcfhpnk37lfjytwx94aqd8ltg9qss06rkma
+  - &ron-desktop age1284s56wpkvfufxmlfv4ek5hhzkdqu6wags09cxwlgav9uasj94zs20n7p6
+  - &ron-g15 age14s5gurx50stu56cp780qaz26evvmz0wk7jt5vfz006zz4lnyq39q5ualwd
+  - &ron-laptop age199ptgrhd4ud74jj85eqdp95d0x3cfrejadzdl03m9ddz64wjjqzqr85mj9
+  - &ron-surface age18amsuyjc47z6s2npwkueheeek4d2wmuz2g7ys03kv6pnzyw02gaqgmcqc0
+  - &home-pi age1jtl32aynxud5cf8suxs2tzs2w96ww9w7xa7kc9nfyma07jmy6ulsalqwfl
+  - &printer-pi age1enenm67tvts82252eyj04z99ruwuezpnms8dptus8uxhmayr3u2scrxgmt
+
+creation_rules:
+  # Also git-crypt encrypted, so not even the key names are public.
+  - path_regex: hosts/clbt-ronyu/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*clbt-ronyu]
+
+  # SSH host keys, restored when (re)installing a host.
+  # Admin only: a host never needs to decrypt its own key.
+  - path_regex: hosts/[^/]+/ssh-host-key\.yaml$
+    key_groups:
+      - pgp: [*admin]
+
+  - path_regex: modules/services/wg-yutkin/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*clbt-ronyu, *ron-laptop, *ron-surface]
+
+  - path_regex: modules/services/pia/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*clbt-ronyu, *ron-desktop, *ron-laptop, *ron-surface]
+
+  - path_regex: modules/services/hexos-shares/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*clbt-ronyu, *ron-desktop, *ron-g15, *ron-surface]
+
+  - path_regex: modules/services/ups/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*ron-desktop]
+
+  - path_regex: modules/services/home-wifi/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*home-pi, *printer-pi]
+
+  - path_regex: users/homeuser/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*home-pi]
+
+  - path_regex: users/printer/secrets\.yaml$
+    key_groups:
+      - pgp: [*admin]
+        age: [*printer-pi]

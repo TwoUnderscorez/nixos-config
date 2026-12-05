@@ -1,0 +1,6 @@
+*.nix filter=git-crypt diff=git-crypt
+f5handler filter=git-crypt diff=git-crypt
+99-totalphase.rules filter=git-crypt diff=git-crypt
+secrets.yaml filter=git-crypt diff=git-crypt
+ssh-host-key.yaml filter=git-crypt diff=git-crypt
+ssh-host-key.pub filter=git-crypt diff=git-crypt

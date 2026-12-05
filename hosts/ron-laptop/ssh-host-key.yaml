@@ -1,0 +1,27 @@
+ssh_host_ed25519_key: ENC[AES256_GCM,data:oaJSj9rRtiwsmxQXOhMpqu0sS3C64OQepr6v5AKquWNn/9OyST3SbGkl6OBhD78pekaiywSmQfkIrLRSdA/HDf6fDTV1KV7BdZQz1p0LAZvPAooyPoqOvM4GRAMFcKqS/bOsFfbBROOGgPqogEIFsBYEz0t1NfVhNtRR6RICVOxLSCxAALFsiVJpkMlskIDKf27Drz+A5PDwbEP0VYSsHH88XwEQlRLrXO/zUgAr/GWgjcKcj7l62rTSv7S4zo0UyHkbt+AeoGK74qPI/tfAa+BZG34PdH9R4hc5WT9fNreYq67vBop8onBcztbcxHAir2/jEe3+KFg7+/xlBklMVyFY0qpw2j5vhCBNc8W6Q9KKCF/PbG+ETInroBZQs5o/J11/zu7PUuP90XdkbdEefENBPemDZnpSGo8kkNXHI4qGmVJilAqq07GK9CKdkqsyqZTJv9ui2uO+LllGmJfLtZsr7YCWLL9wHwO+n7NeV0yVRkFVR9NDE52zIQhAhz20Nw21318exvgDJqlSURZ9r/bQmVTAQAAn71vP,iv:VRr3bFqNHP1KQHZg7O48/Cz9WeDEGbmfQnRt2pRmb7c=,tag:taYx/S9QIpAtGqBaRFNt0w==,type:str]
+sops:
+    lastmodified: "2026-11-30T21:49:57Z"
+    mac: ENC[AES256_GCM,data:VFwsKQTH9v+VhS7yF2C5ky7iA3TFXRDmqOlLZhJbZ4wghw1KjVkIJ32pgVEJAhREp8SReGBqeFcBGlXmzIOhPT4ZSq/IcRNOhspjmSn+Q93IPenJEi8r/zux8glHQjwWwgzaN8S8/jk/wf0/yyhNDJf7dGAYAPguAnTWZgkREeg=,iv:ua3HpNFPkPJFE2v6gm07xyvHpedLUzVXNfQau2c9yhc=,tag:3Ayp5MRiC/6TYXXjIbn2hw==,type:str]
+    pgp:
+        - created_at: "2026-11-30T21:49:57Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hQIMAztKkcb1fzm9ARAAs7iu+vzmhNY8gSLSwaj4I4x9WB1JfxRbycOU0zATO+xi
+            gjZQH/+TVvqWGdlupcWR2PxpBgkuxJ5qzgqlv61yaewA/NeRpsBjMG71aYHYH7Wz
+            qHw6x5kFUzPVLGKFfKB+Oavzxu1LPbEm90x1WguOj3JJeGwOslb7ROTctWFZIVaT
+            tng5HM4Rdm350L4UGCA+ALWOdO7cH54FTsWJpRFRgwmHSalAOy2BxqaA5FXAh3pZ
+            8gM3ndynOk2+IUtRkIuZtuPtbuTc2D/FULMq7lCGIsfPLz6xFP0EGS0pcYme7oMm
+            fDaMCjrZg/HNLERXYw3BFlwrmGFPHBgiP8JNlju5rl8/q1Aj1Yvr1Aasrrq9pTWy
+            omKN4kUV8S9v+0GhOBAL8FAjTbB25Rl9AAbprE6DAtli9v+5WE+cCePIWDGCkqBC
+            cbsxOlwAjhHiVQG77gL8PczYeAKe2v674qJPx05dkBxEoM9FZX/U+nSKHq/xEYmx
+            shhLW1M+aAvHC7BIQMmWOAYZWcufYyRXgdaXgGJvsq9jONOpOo+/ALgEsCox8xpX
+            AxzFTA1r4cEvNEfTMjKBjmkHhlNhrQCMpLZbm7WLKNEQr6mMe+ziJTy7cwpd5MwK
+            RJpsl5XmAT8zNBqmVNYSwgRabx0eP+Z5B/LtYSxjdfM5OWnA38QYNiM+3izS7QvS
+            XAH8zGDickzTofqrS5x7fa7VAUIL/mtVmxqrKcOt3NfcXb1jVHdWaERFPs+HKpYM
+            1qCy+mS69+rNnoTY919ZdWjHcs/4zAP0d5u1cZ91bON3FFmOEb3How8EcE9C
+            =FY3J
+            -----END PGP MESSAGE-----
+          fp: 5DE0642F309B3B5E5968FC57941EC24905321CCF
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3

@@ -1,0 +1,3 @@
+flake.nix filter=git-crypt diff=git-crypt
+flake.lock filter=git-crypt diff=git-crypt
+settings.nix filter=git-crypt diff=git-crypt

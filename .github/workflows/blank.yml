@@ -1,0 +1,48 @@
+# This is a basic workflow to help you get started with Actions
+
+name: PushToAttic
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "master" branch
+  push:
+    branches: [ "master" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: [self-hosted, linux]
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      - name: get git-crypt key
+        env:
+          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
+        run: echo "$GIT_CRYPT_KEY" | base64 -d > /tmp/git-crypt-key
+
+      - name: unlock git-crypt
+        run: git-crypt unlock /tmp/git-crypt-key
+
+      - name: delete git-crypt key
+        run: rm /tmp/git-crypt-key
+
+      - name: Build ron-laptop
+        run: nix build --print-build-logs -o ./ron-laptop .#nixosConfigurations.ron-laptop.config.system.build.toplevel
+
+      - name: Build ron-surface
+        run: nix build --print-build-logs -o ./ron-surface .#nixosConfigurations.ron-surface.config.system.build.toplevel
+
+      - name: publish ron-laptop
+        run: ./support/push-to-attic.sh ./ron-laptop
+
+      - name: publish ron-surface
+        run: ./support/push-to-attic.sh ./ron-surface
+

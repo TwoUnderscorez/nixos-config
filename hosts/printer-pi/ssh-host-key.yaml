@@ -1,0 +1,27 @@
+ssh_host_ed25519_key: ENC[AES256_GCM,data:+fPVHvw8NDDsGZaMYMXhBJjxuJJBLDgQf0qAnmVq5+BULt1A24LD5DpjOwFPr2A1U9ryI6ZewbSd8SgsXuvKHHwi6q+2H4iP4b5CG7latGOFeom1knQRbmXXaSwSmpoA4YWCRfqXBFRJZQHIcC5TMGrzN46wMswEeheygyzwxBcRyI1XI2oniziMUhv3+w2Bk3s6F0lrcgFRxK8xobpb/75o3aXqQq+ncUkbp41SOhLU8PlbkGzQ23GL9laFzcpZ+HbfJ8S4n2siu6ab2yROV8oa4pe9URpBr340EIaU2ddVlZs2/ygFukKSKw9JZaQ0Ek9b+BtZ6bAnVdOZQ47moMhsws9iNxuTHmgarBXyjb7S6LAUMYIE/RUxxQA28tei+Teu7PHk/afL+wB3WCdXvlnp14o/O7UPKAhK+c/fdFW6hMPmO87LFB27e8MTqrhIir4ya5dQckMVBhZxi05hx8vF3cxquJ/PWe0ukt5suNBDSHdZnsYQAHMi9vLhat4Zh3Z7uII3q52Jzy1P/yS3nKQrnylXCvJCTXW9,iv:rxCFZibTY59deaq5r0Ktni537fee++Wh6LmKcSXvNcI=,tag:AJYQ58nUyfp/5ZMyeONO2g==,type:str]
+sops:
+    lastmodified: "2026-11-30T21:49:57Z"
+    mac: ENC[AES256_GCM,data:d0R6kZQ5NDz8JUMMJqDelmDol47bps2vjAGIWEE9F2dvSAPO4eVjY+Op9r5QZwV2GlXzDICg0AqcD4yxQ+SSOXlUeHlH3kCXIm7McQYFkAXsJY6SBIq7gaVZkMWCtgjsLsOHY4/GsbAcA9eIS8+TW2nMc80FvzhfjYFHaEEUtO0=,iv:ZsssnkptASLX+15BEhhLWPZmm73nDHumhwr8XYocXRI=,tag:xEU7O1QaxkOh5i/1u0AVPg==,type:str]
+    pgp:
+        - created_at: "2026-11-30T21:49:57Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hQIMAztKkcb1fzm9AQ//XxI9UUQlq9mcEZndRzFfnyFxhWqagP8WCI7+eS/FjGA9
+            omF5eakDp7vg48tBKwdpkxzefg8ZvlCGEX7gY6awPLL7Zpy4lakLwa7gU6LvChZ0
+            dYNVSe+A4keoR1F3U6OGZILyOPTN2GxiESyyr+TV4YY91gKNJGsM/VsB+P4jSDJF
+            VZKoHePSa3hwD/nIVBDq8bXpT2q5Y3CMfita6soJKANxTcu4atSi1OBxTOtUx1qq
+            Ffho0TeUHxesVIMjs60dWdDw0ioFyMzIXaIiR6ZtWkdMeVDH/Gw8bi35SdvFLl3J
+            eDXxxK8NO9jD2egJ/Z0Cf4+uVWK6/bvPL+RMn4lvxeBSYBUMpNSzlHsrSO1XlMEb
+            Zs96idBBbpNywmbh8xQFjz4d1yjcHWhymlKoT6gWuJmWWB6gLA1TUSiOYxasiEu+
+            pYEJIg5FDJ4iu/L8E0h5deQAdobaPOIbQsIzbao6j3bZmiq/nk7RDRv//DVdiOgV
+            KzqLDxoqajebOmhIKWcGPEAUoZBIIMkXM7ZGzElQYBtjYT55ptxIog1PQe31bnnI
+            LBJiMgqm6+l+D/kDOxYhZ2/+yjkWi31I6zGDqNWnjdtx/jHf8LgGI+kQ0a49CzQv
+            /a+sExr8XXFXAM3zLXgcCeQaopxxorG8um4OaBTITV86cmyb8e6udQvRBUJtFWPS
+            XgG0ivzjgtNyWuvojdy9dTY+RLQGFfC8t7qPaOnwXFt4PxKXBgZY54FajfKjzeUe
+            8XoOxXUGxEKCoqFyXUVJA1+qjYpIOGkkyeepWIhykDslg77cfH/mTCBspsgiOi0=
+            =nN6l
+            -----END PGP MESSAGE-----
+          fp: 5DE0642F309B3B5E5968FC57941EC24905321CCF
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3

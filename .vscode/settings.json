@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "plasma-config.nix": "plasma-config"
+    },
+    "[plasma-config]" : {
+        "editor.formatOnSave": false
+    },
+    "Lua.workspace.library": [
+        "${env:HYPRLAND_STUBS}"
+    ]
+}
