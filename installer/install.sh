@@ -33,6 +33,14 @@ pubkey=${INSTALL_PUBKEY:-$flake/users/ronyu/public.asc}
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
+# Run a nix command with nix-output-monitor's view of its downloads and
+# copies (from nix's machine-readable log); its output stays on stdout.
+with_nom() {
+	local nom=(nom --json)
+	type -P nom >/dev/null || nom=(nix run nixpkgs#nix-output-monitor -- --json)
+	{ "$@" --log-format internal-json -v 2>&1 1>&3 3>&- | "${nom[@]}" >&2 3>&-; } 3>&1
+}
+
 # Build a flake attribute with nix-output-monitor's progress view and print
 # its store path. Extra arguments go to `nix build`.
 build() {
@@ -175,8 +183,8 @@ if [ -z "$system" ]; then
 	# signatures, and paths the live ISO already has (registered without any)
 	# fail that ("lacks a signature by a trusted key"). We just made them, so
 	# copy them unchecked; downloaded and built outputs are still checked.
-	drv=$(nix eval --raw "$flake#nixosConfigurations.$host.config.system.build.toplevel.drvPath")
-	nix copy --no-check-sigs --to /mnt --derivation "$drv"
+	drv=$(with_nom nix eval --raw "$flake#nixosConfigurations.$host.config.system.build.toplevel.drvPath")
+	with_nom nix copy --no-check-sigs --to /mnt --derivation "$drv"
 	system=$(build "$drv^*" \
 		--store /mnt --eval-store auto \
 		--option extra-substituters "auto?trusted=1 $(jq -r '.substituters | join(" ")' "$info")" \
