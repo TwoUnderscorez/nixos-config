@@ -8,7 +8,7 @@ Run `./update.sh` to update public inputs.
 
 ## Build on other PC
 
-1. Run `nh os build -d never -H <local-host> . -- --store ssh-ng://<remote-host> --eval-store auto --print-out-paths`
+1. Run `nh os build -d never . -- --store ssh-ng://<remote-host> --eval-store auto --print-out-paths`
 1. run `nix copy --no-check-sigs --from ssh://<remote host> /nix/store/path/printed/above`
 1. run `./deploy.sh`
 
