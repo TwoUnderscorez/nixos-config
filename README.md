@@ -27,9 +27,6 @@ See installer directory.
 
 ## Adding a secret
 
-Needs the Yubikey and `sops` (in `nix develop`). Never put a secret's value
-in Nix; only pass its path (`/run/secrets/...`) to `...File` options.
-
 **To an existing file**, e.g. `modules/services/ups/secrets.yaml`:
 
 1. `sops modules/services/ups/secrets.yaml`, add `api-token: <value>`, save.
