@@ -24,35 +24,19 @@
     style=Fusion
   '';
 
+  # DankMaterialShell is installed system-wide, see programs.dms-shell in
+  # base.nix.
   programs = {
-    dank-material-shell = {
-      enable = true;
-      enableSystemMonitoring = true;
-      # dgop.package = unstable-pkgs.dgop;
-      quickshell.package = unstable-pkgs.quickshell;
-    };
     rofi = {
       enable = true;
       font = "Atkinson Hyperlegible Mono";
       terminal = lib.getExe pkgs.kitty;
     };
   };
-  home.file.vicinae-main-config = {
-    enable = true;
-    force = true;
-    target = ".config/vicinae/settings.json";
-    text = ''
-      {
-        "$schema": "https://vicinae.com/schemas/config.json",
-        "imports": [
-          "./nix.json"
-        ]
-      }
-    '';
-  };
+  # Home Manager's module; it writes `settings` to ~/.config/vicinae/settings.json.
   programs.vicinae = {
     enable = true;
-    # package = unstable-pkgs.vicinae;
+    package = unstable-pkgs.vicinae;
     systemd = {
       enable = false;
       autoStart = false;

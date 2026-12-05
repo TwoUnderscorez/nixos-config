@@ -32,23 +32,6 @@
       url = "github:mangowm/mango?ref=0.18.6";
     };
 
-    hyprland = {
-      url = "github:hyprwm/Hyprland?ref=v0.55.4";
-    };
-
-    dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
-    };
-
-    vicinae = {
-      url = "github:vicinaehq/vicinae";
-    };
-
-    flyline = {
-      url = "github:HalFrgrd/flyline";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-raspberrypi = {
       url = "github:nvmd/nixos-raspberrypi/main";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -104,6 +87,8 @@
         specialArgs = {
           inherit inputs nixos-raspberrypi;
           x86_64-pkgs = makePkgs nixpkgs linuxSystem;
+          # base.nix uses it (e.g. flyline), like on the PCs.
+          unstable-pkgs = makePkgs inputs.nixpkgs-unstable "aarch64-linux";
         };
         modules = [
           ./base.nix
@@ -144,7 +129,7 @@
 
       default = let
         pkgs = makePkgs inputs.nixpkgs linuxSystem;
-        hyprland = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+        inherit (unstable-pkgs) hyprland;
       in
         pkgs.mkShell {
           buildInputs = with pkgs; [

@@ -1,2 +1,2 @@
 #!/bin/sh
-nix flake update nixpkgs nixpkgs-unstable nix-index-database home-manager plasma-manager nixos-raspberrypi dms
+nix flake update nixpkgs nixpkgs-unstable nix-index-database home-manager plasma-manager nixos-raspberrypi

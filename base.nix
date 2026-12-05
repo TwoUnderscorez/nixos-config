@@ -10,7 +10,6 @@
     inputs.nix-index-database.nixosModules.nix-index
     inputs.home-manager.nixosModules.home-manager
     inputs.mango.nixosModules.mango
-    inputs.flyline.nixosModules.flyline
     # inputs.stylix.nixosModules.stylix
     ./modules
     ./users
@@ -39,8 +38,6 @@
     sharedModules = [
       inputs.plasma-manager.homeModules.plasma-manager
       inputs.mango.hmModules.mango
-      inputs.vicinae.homeManagerModules.default
-      inputs.dms.homeModules.dank-material-shell
     ];
   };
 
@@ -80,12 +77,27 @@
 
   programs.mango.enable = lib.mkDefault true;
 
+  # DankMaterialShell, the shell of the Mango session (started there by
+  # `dms run`; a systemd service would start it in Plasma too).
+  programs.dms-shell = {
+    enable = lib.mkDefault config.programs.mango.enable;
+    package = unstable-pkgs.dms-shell;
+    quickshell.package = unstable-pkgs.quickshell;
+    systemd.enable = false;
+    # These only add helper programs, from stable nixpkgs, too old for DMS
+    # 2.x; the unstable ones are in environment.systemPackages below.
+    enableSystemMonitoring = false;
+    enableDynamicTheming = false;
+    enableAudioWavelength = false;
+    enableCalendarEvents = false;
+    enableClipboardPaste = false;
+  };
+
   programs.hyprland = {
     enable = lib.mkDefault true;
-    # set the flake package
-    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    # make sure to also set the portal package, so that they are in sync
-    portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+    # Keep the portal in sync with Hyprland.
+    package = unstable-pkgs.hyprland;
+    portalPackage = unstable-pkgs.xdg-desktop-portal-hyprland;
   };
 
   # GUI TODO delete?
@@ -145,8 +157,11 @@
   # Enable bat
   programs.bat.enable = true;
 
-  # Flyline
-  programs.flyline.enable = true;
+  # Flyline, a readline replacement, loaded into interactive bash (what the
+  # flyline flake's module did; the package is installed above).
+  programs.bash.interactiveShellInit = lib.mkAfter ''
+    enable -f ${unstable-pkgs.flyline}/lib/libflyline.so flyline
+  '';
 
   system.stateVersion = "25.11";
 
@@ -166,15 +181,25 @@
     };
   };
 
-  environment.systemPackages = with pkgs; [
-    nh
-    alejandra
-    git-crypt
-    attic-client
-    waypipe
-    # kitty's TERM (xterm-kitty), for root shells (sudo -i) in kitty
-    kitty.terminfo
-  ];
+  environment.systemPackages = with pkgs;
+    [
+      nh
+      alejandra
+      git-crypt
+      attic-client
+      waypipe
+      # kitty's TERM (xterm-kitty), for root shells (sudo -i) in kitty
+      kitty.terminfo
+      unstable-pkgs.flyline
+    ]
+    # DMS's helper programs (see programs.dms-shell)
+    ++ lib.optionals config.programs.dms-shell.enable (with unstable-pkgs; [
+      dgop # system monitoring
+      matugen # wallpaper-based theming
+      cava # audio visualizer
+      khal # calendar events
+      wtype # clipboard paste
+    ]);
 
   fonts.packages = with pkgs; [
     atkinson-monolegible
