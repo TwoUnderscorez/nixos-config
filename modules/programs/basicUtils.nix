@@ -36,7 +36,6 @@
         hddtemp
         ydiff
         p7zip
-        fuse-7z-ng
         asciinema
         figlet
         hw-probe

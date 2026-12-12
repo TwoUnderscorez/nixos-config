@@ -79,18 +79,11 @@
 
   # DankMaterialShell, the shell of the Mango session (started there by
   # `dms run`; a systemd service would start it in Plasma too).
-  programs.dms-shell = {
-    enable = lib.mkDefault config.programs.mango.enable;
+  programs.dux-shell = {
+    enable = config.programs.mango.enable;
     package = unstable-pkgs.dux-shell; # DMS was renamed Dux
     quickshell.package = unstable-pkgs.quickshell;
     systemd.enable = false;
-    # These only add helper programs, from stable nixpkgs, too old for DMS
-    # 2.x; the unstable ones are in environment.systemPackages below.
-    enableSystemMonitoring = false;
-    enableDynamicTheming = false;
-    enableAudioWavelength = false;
-    enableCalendarEvents = false;
-    enableClipboardPaste = false;
   };
 
   programs.hyprland = {
@@ -192,8 +185,8 @@
       kitty.terminfo
       unstable-pkgs.flyline
     ]
-    # DMS's helper programs (see programs.dms-shell)
-    ++ lib.optionals config.programs.dms-shell.enable (with unstable-pkgs; [
+    # DUX's helper programs (see programs.dux-shell)
+    ++ lib.optionals config.programs.dux-shell.enable (with unstable-pkgs; [
       dux-gop # system monitoring (formerly dgop)
       matugen # wallpaper-based theming
       cava # audio visualizer

@@ -15,6 +15,18 @@ in {
   ];
   # Kernel image
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  # boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_testing.override {
+  #   argsOverride = let
+  #     version = "7.3.5";
+  #   in rec {
+  #     inherit version;
+  #     modDirVersion = version;
+  #     src = pkgs.fetchurl {
+  #       url = "https://cdn.kernel.org/pub/linux/kernel/v${lib.versions.major version}.x/linux-${version}.tar.xz";
+  #       sha256 = "sha256-jyk/g9VPC3ub5Whj68Xk6nnXPlMLSuVcVyvpfvOfCZA=";
+  #     };
+  #   };
+  # });
 
   # Set hostname
   networking.hostName = hostname;

@@ -24,15 +24,9 @@
     style=Fusion
   '';
 
-  # DankMaterialShell is installed system-wide, see programs.dms-shell in
+  # DankMaterialShell is installed system-wide, see programs.dux-shell in
   # base.nix.
-  programs = {
-    rofi = {
-      enable = true;
-      font = "Atkinson Hyperlegible Mono";
-      terminal = lib.getExe pkgs.kitty;
-    };
-  };
+
   # Home Manager's module; it writes `settings` to ~/.config/vicinae/settings.json.
   programs.vicinae = {
     enable = true;
@@ -292,7 +286,7 @@
           "NONE,Print,spawn_shell,${lib.getExe pkgs.slurp} | ${lib.getExe pkgs.grim} -g - - | ${lib.getExe pkgs.swappy} -f -"
           "CTRL,Print,spawn_shell,${lib.getExe pkgs.grim} - | ${lib.getExe pkgs.swappy} -f -"
           # Magnifier V
-          "${MOD},backslash,spawn,${lib.getExe pkgs.hyprmagnifier} --size 2000x1000"
+          "${MOD},backslash,spawn,${lib.getExe pkgs.hyprmag} --size 2000x1000"
 
           # exit V
           "${MOD}+SHIFT,q,quit"
