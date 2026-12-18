@@ -29,7 +29,7 @@
     };
 
     mango = {
-      url = "github:mangowm/mango?ref=0.18.6";
+      url = "github:mangowm/mango";
     };
 
     nixos-raspberrypi = {

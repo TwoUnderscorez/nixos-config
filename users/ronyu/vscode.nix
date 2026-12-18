@@ -20,8 +20,6 @@
           tamasfe.even-better-toml
           streetsidesoftware.code-spell-checker
           ms-vscode.cpptools
-          github.copilot
-          github.copilot-chat
           redhat.java
           sumneko.lua
           anthropic.claude-code
