@@ -150,6 +150,16 @@ in {
               "qwen3.8:27b-64k".name = "qwen3.8:27b-64k";
             };
           };
+          strata = {
+            npm = "@ai-sdk/openai-compatible";
+            name = "Strata (local)";
+            options = {
+              baseURL = "http://127.0.0.1:8080/v1";
+            };
+            models = {
+              "qwen3.8-flash-next-iq3_s".name = "qwen3.8-flash-next-iq3_s";
+            };
+          };
         };
       };
     };
