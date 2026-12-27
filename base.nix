@@ -75,7 +75,16 @@
     variant = "";
   };
 
-  programs.mango.enable = lib.mkDefault true;
+  programs.mango = {
+    enable = lib.mkDefault true;
+    # Build Mango from nixpkgs rather than from the flake input: the input
+    # pins its own, older nixpkgs, so the Mango it builds links an older
+    # mesa-libgbm/wayland than the system's. The system Mesa EGL driver then
+    # fails to initialise inside that process and the compositor dies at
+    # startup with "EGL_EXT_platform_base not supported". Same version
+    # (0.18.6); the flake input stays only for its NixOS and HM modules.
+    package = pkgs.mangowc;
+  };
 
   # DankMaterialShell, the shell of the Mango session (started there by
   # `dms run`; a systemd service would start it in Plasma too).

@@ -61,6 +61,9 @@
   };
   wayland.windowManager.mango = {
     enable = true;
+    # Keep in step with programs.mango.package in base.nix: nixpkgs' Mango,
+    # not the flake input's (see the comment there).
+    package = pkgs.mangowc;
     # Also hand the Qt theme to programs started by systemd/D-Bus rather than
     # by Mango: gpg-agent's PIN prompt and KWallet. mkOptionDefault appends
     # to the module's default list instead of replacing it.
