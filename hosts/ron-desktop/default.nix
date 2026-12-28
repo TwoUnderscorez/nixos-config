@@ -7,6 +7,12 @@
   ...
 }: let
   hostname = "ron-desktop";
+  # Models selectable at Strata startup (only the chosen one is served).
+  strataModels = [
+    "deepseek-v4.1-flash-gsq-rco-iq1_s"
+    "qwen3.8-flash-next-coder-iq1_m"
+    "qwen3.8-flash-next-iq3_s"
+  ];
 in {
   imports = [
     inputs.disko.nixosModules.disko
@@ -133,6 +139,17 @@ in {
     openFirewall = true;
   };
   home-manager.users.ronyu = {
+    pi-coding-agent.extraProviders.strata = {
+      baseUrl = "http://127.0.0.1:8080/v1";
+      api = "openai-completions";
+      apiKey = "strata";
+      models =
+        map (id: {
+          inherit id;
+          contextWindow = 131072;
+        })
+        strataModels;
+    };
     programs.opencode = {
       settings = {
         provider = {
@@ -156,9 +173,7 @@ in {
             options = {
               baseURL = "http://127.0.0.1:8080/v1";
             };
-            models = {
-              "qwen3.8-flash-next-iq3_s".name = "qwen3.8-flash-next-iq3_s";
-            };
+            models = lib.genAttrs strataModels (id: {name = id;});
           };
         };
       };

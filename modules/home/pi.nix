@@ -9,6 +9,11 @@
     enable =
       lib.mkEnableOption "enables pi-coding-agent";
   };
+  options.pi-coding-agent.extraProviders = lib.mkOption {
+    type = lib.types.attrsOf lib.types.anything;
+    default = {};
+    description = "Additional providers merged into ~/.pi/agent/models.json";
+  };
 
   config = let
     configDir = ".pi";
@@ -18,17 +23,21 @@
         "${configDir}/agent/models.json" = {
           enable = config.pi-coding-agent.enable;
           text = builtins.toJSON {
-            providers.ollama = {
-              baseUrl = "http://localhost:11434/v1";
-              api = "openai-completions";
-              apiKey = "ollama";
-              models = [
-                {
-                  id = "qwen3.8:27b-64k";
-                  contextWindow = 65536;
-                }
-              ];
-            };
+            providers =
+              {
+                ollama = {
+                  baseUrl = "http://localhost:11434/v1";
+                  api = "openai-completions";
+                  apiKey = "ollama";
+                  models = [
+                    {
+                      id = "qwen3.8:27b-64k";
+                      contextWindow = 65536;
+                    }
+                  ];
+                };
+              }
+              // config.pi-coding-agent.extraProviders;
           };
         };
         "${configDir}/agent/SYSTEM.md" = {
