@@ -99,6 +99,14 @@
             --replace-fail 'return compositor !== "hyprland";' 'return true;'
         ''
         + old.preBuild;
+      # Because of the patch above, this package is built locally, never
+      # downloaded. The CI runner can't sandbox builds, so they run in
+      # /nix/var/nix/builds/nix-<pid>-<n>/ instead of /build. These tests then
+      # make a Unix socket path over the 108-byte limit and fail with
+      # "bind: invalid argument".
+      checkFlags = (old.checkFlags or [ ]) ++ [
+        "-skip=^TestServerRequest(TimesOutWithoutGreeting|ReportsClosedConnection)$"
+      ];
     });
     quickshell.package = unstable-pkgs.quickshell;
     systemd.enable = false;
