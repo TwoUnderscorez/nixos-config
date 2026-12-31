@@ -1,6 +1,7 @@
 # Profiles for the pi coding agent: groups of skills, MCP servers and tools
 # that are off until a project needs them. See modules/home/pi-profiles.ts.
 {
+  lib,
   pkgs,
   unstable-pkgs,
   ...
@@ -79,9 +80,26 @@
     EOF
     sed -i 's/^    //' $out/SKILL.md
   '';
+
+  # agent-browser drives a visible Brave window (Brave is already installed on
+  # every desktop host) with its own persistent profile, so cookies and logins
+  # survive and the user can solve CAPTCHAs in the same window. One named
+  # session keeps it apart from other agent-browser users.
+  agent-browser = pkgs.symlinkJoin {
+    name = "agent-browser-brave";
+    paths = [pkgs.agent-browser];
+    nativeBuildInputs = [pkgs.makeWrapper];
+    postBuild = ''
+      wrapProgram $out/bin/agent-browser \
+        --set-default AGENT_BROWSER_EXECUTABLE_PATH ${lib.getExe unstable-pkgs.brave} \
+        --set-default AGENT_BROWSER_HEADED 1 \
+        --set-default AGENT_BROWSER_SESSION pi \
+        --run 'export AGENT_BROWSER_PROFILE="''${AGENT_BROWSER_PROFILE:-''${XDG_DATA_HOME:-$HOME/.local/share}/agent-browser/pi-profile}"'
+    '';
+  };
 in {
   # Every host gets these; a host adds more with its own withProfiles.
-  pi-coding-agent.withProfiles = ps: with ps; [rust c slint linux nix];
+  pi-coding-agent.withProfiles = ps: with ps; [rust c slint linux nix browser];
 
   pi-coding-agent.profiles = {
     rust = {
@@ -166,6 +184,16 @@ in {
         This is a Nix / NixOS / Home Manager project. Read the nix skill before changing or building configuration.
         Look up options and packages with the mcp__nixos__* tools rather than from memory, and confirm the versions this flake pins with nix eval.
         Never activate a configuration (switch, boot, test) unless the user asks.
+      '';
+    };
+    browser = {
+      description = "Web search and browsing in a visible Brave window (agent-browser)";
+      skills.browser = ./pi-skills/browser;
+      packages = [agent-browser];
+      instructions = ''
+        You can browse the web with the agent-browser CLI, in a Brave window the user can see. Read the browser skill before the first command.
+        Search with Brave Search and prefer `agent-browser read` to screenshots.
+        If a CAPTCHA, login or verification page appears, don't try to get around it: tell the user what is on screen, end your turn, and continue after they reply.
       '';
     };
     # SolidCraft pulls in 1.6 GiB, so only hosts that pick this profile get it.
