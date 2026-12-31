@@ -130,7 +130,6 @@ in {
       "all-minilm:22m"
       "mistral-nemo:12b"
       "qwen3.8:27b"
-      "qwen3.6:35b"
       "qwen3-embedding:8b"
       "qwen3-embedding:8b-fp16"
       "gemma4:31b"
@@ -139,7 +138,20 @@ in {
     openFirewall = true;
   };
   home-manager.users.ronyu = {
-    pi-coding-agent.extraProviders.strata = {
+    pi-coding-agent.enable = true;
+    pi-coding-agent.withProfiles = builtins.attrValues;
+    pi-coding-agent.providers.ollama = {
+      baseUrl = "http://localhost:11434/v1";
+      api = "openai-completions";
+      apiKey = "ollama";
+      models = [
+        {
+          id = "qwen3.8:27b-64k";
+          contextWindow = 65536;
+        }
+      ];
+    };
+    pi-coding-agent.providers.strata = {
       baseUrl = "http://127.0.0.1:8080/v1";
       api = "openai-completions";
       apiKey = "strata";
@@ -149,34 +161,6 @@ in {
           contextWindow = 131072;
         })
         strataModels;
-    };
-    programs.opencode = {
-      settings = {
-        provider = {
-          ollama = {
-            npm = "@ai-sdk/openai-compatible";
-            name = "Ollama (local)";
-            options = {
-              baseURL = "http://localhost:11434/v1";
-            };
-            models = {
-              "gemma4:26b-128k".name = "gemma4:26b-128k";
-              "qwen3.5:27b-128k".name = "qwen3.5:27b-128k";
-              "qwen3.6:64k".name = "qwen3.6:64k";
-              "hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q8_K_XL".name = "hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q8_K_XL";
-              "qwen3.8:27b-64k".name = "qwen3.8:27b-64k";
-            };
-          };
-          strata = {
-            npm = "@ai-sdk/openai-compatible";
-            name = "Strata (local)";
-            options = {
-              baseURL = "http://127.0.0.1:8080/v1";
-            };
-            models = lib.genAttrs strataModels (id: {name = id;});
-          };
-        };
-      };
     };
   };
 

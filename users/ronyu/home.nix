@@ -23,6 +23,7 @@ in {
     ./yazi.nix
     ./waymon.nix
     ./vscode.nix
+    ./pi.nix
   ];
 
   # home.username and home.homeDirectory are set by Home Manager's NixOS
@@ -33,7 +34,6 @@ in {
 
   tmux.enable = true;
   zed.enable = true;
-  pi-coding-agent.enable = true;
   firefox = {
     enable = true;
     inherit isWork;
@@ -147,19 +147,6 @@ in {
       "--cmd cd"
     ];
     enableBashIntegration = true;
-  };
-
-  programs.opencode = {
-    enable = true;
-    enableMcpIntegration = true;
-    package = unstable-pkgs.opencode;
-    skills = {
-      rust-skills = pkgs.fetchgit {
-        url = "https://github.com/leonardomso/rust-skills.git";
-        hash = "sha256-B6E8JP78/wDdJYHp1l5cpEgxRuCzAhOhUtst4pueMw0=";
-        rev = "fd2a861ab0406a4ac536a55274d14ea6fd1ca9c9";
-      };
-    };
   };
 
   xdg.enable = true;
