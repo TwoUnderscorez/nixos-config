@@ -3,12 +3,13 @@ hl.monitor {
     mode = "1920x1080@165.01401",
     scale = 1.25
 }
+debug.disable_scale_checks = false;
 hl.monitor {
     output = "DP-6",
     disabled = false,
     mode = "3440x1440@143.975006",
     bitdepth = 9,
-    scale = 1.25,
+    scale = 1.4,
     position = "0x0",
     vrr = false,
     reserved_area = 0

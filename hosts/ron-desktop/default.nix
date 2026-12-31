@@ -191,6 +191,7 @@ in {
     ++ (with unstable-pkgs; [
       gamescope
       android-tools
+      solidcraft
     ]);
 
   systemd.services.fix-sleep = {
