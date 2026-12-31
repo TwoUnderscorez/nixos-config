@@ -37,5 +37,6 @@
     ./services/home-wifi
     ./services/manual.nix
     ./services/pia
+    ./services/yubikey-lock-kwallet.nix
   ];
 }

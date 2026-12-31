@@ -1,0 +1,62 @@
+diff -ru a/src/overview/command.cpp b/src/overview/command.cpp
+--- a/src/overview/command.cpp	2026-12-31 15:56:47.201906350 +0200
++++ b/src/overview/command.cpp	2026-12-31 15:56:47.248763257 +0200
+@@ -51,9 +51,10 @@
+             INCLUDE_CURRENT_WORKSPACE,
+             START_IN_FILTER_MODE,
+             START_IN_NAVIGATION_MODE,
++            ONLY_VISIBLE_WORKSPACES,
+         };
+ 
+-        constexpr std::array<std::pair<std::string_view, EOptionFlag>, 26> OPTION_FLAGS = {{
++        constexpr std::array<std::pair<std::string_view, EOptionFlag>, 27> OPTION_FLAGS = {{
+             {"exclude-current-workspace", EOptionFlag::EXCLUDE_CURRENT_WORKSPACE},
+             {"without-current-workspace", EOptionFlag::EXCLUDE_CURRENT_WORKSPACE},
+             {"no-current-workspace", EOptionFlag::EXCLUDE_CURRENT_WORKSPACE},
+@@ -80,6 +81,7 @@
+             {"nav", EOptionFlag::START_IN_NAVIGATION_MODE},
+             {"start-filter=false", EOptionFlag::START_IN_NAVIGATION_MODE},
+             {"filter-mode=false", EOptionFlag::START_IN_NAVIGATION_MODE},
++            {"visible-workspaces", EOptionFlag::ONLY_VISIBLE_WORKSPACES},
+         }};
+ 
+         void applyFlag(EOptionFlag flag, SWindowOverviewOptions& options) {
+@@ -94,6 +96,9 @@
+                 case EOptionFlag::START_IN_NAVIGATION_MODE:
+                     options.startInFilterMode = false;
+                     return;
++                case EOptionFlag::ONLY_VISIBLE_WORKSPACES:
++                    options.onlyVisibleWorkspaces = true;
++                    return;
+             }
+         }
+ 
+diff -ru a/src/overview/command.hpp b/src/overview/command.hpp
+--- a/src/overview/command.hpp	2026-12-31 15:56:47.201906350 +0200
++++ b/src/overview/command.hpp	2026-12-31 15:56:47.220609128 +0200
+@@ -15,6 +15,7 @@
+ 
+ struct SWindowOverviewOptions {
+     bool                  includeCurrentWorkspace = true;
++    bool                  onlyVisibleWorkspaces   = false;
+     bool                  startInFilterMode       = false;
+     EWinviewDefaultAction defaultAction           = EWinviewDefaultAction::SELECT;
+ };
+diff -ru a/src/overview.cpp b/src/overview.cpp
+--- a/src/overview.cpp	2026-12-31 15:56:47.199877857 +0200
++++ b/src/overview.cpp	2026-12-31 15:56:47.253090352 +0200
+@@ -378,6 +378,14 @@
+             window->m_workspace == CURRENT_WORKSPACE)
+             continue;
+ 
++        // visible-workspaces: only windows on a workspace some monitor is showing
++        if (options.onlyVisibleWorkspaces) {
++            const auto WORKSPACE = window->m_workspace;
++            const auto MONITOR   = WORKSPACE ? WORKSPACE->m_monitor.lock() : nullptr;
++            if (!MONITOR || MONITOR->m_activeWorkspace != WORKSPACE)
++                continue;
++        }
++
+         allPreviews.push_back({
+             .window         = window,
+             .searchableText = searchableWindowText(window),

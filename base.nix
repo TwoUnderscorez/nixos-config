@@ -77,20 +77,29 @@
 
   programs.mango = {
     enable = lib.mkDefault true;
-    # Build Mango from nixpkgs rather than from the flake input: the input
-    # pins its own, older nixpkgs, so the Mango it builds links an older
-    # mesa-libgbm/wayland than the system's. The system Mesa EGL driver then
-    # fails to initialise inside that process and the compositor dies at
-    # startup with "EGL_EXT_platform_base not supported". Same version
-    # (0.18.6); the flake input stays only for its NixOS and HM modules.
     package = pkgs.mangowc;
   };
 
-  # DankMaterialShell, the shell of the Mango session (started there by
-  # `dms run`; a systemd service would start it in Plasma too).
+  # DankMaterialShell, the shell of the Mango and Hyprland sessions (started
+  # there by `dms run`; a systemd service would start it in Plasma too).
   programs.dux-shell = {
-    enable = config.programs.mango.enable;
-    package = unstable-pkgs.dux-shell; # DMS was renamed Dux
+    enable = config.programs.mango.enable || config.programs.hyprland.enable;
+    # DMS was renamed Dux.
+    # On Hyprland, DMS's display settings snap the scale to one that gives a
+    # whole-pixel logical size (e.g. 1.4 on 3440x1440 becomes 1.33), even in
+    # Scale > Custom. Hyprland accepts any scale with
+    # debug.disable_scale_checks (users/ronyu/hypr/rules.lua), so let DMS
+    # treat Hyprland like the other compositors. --replace-fail stops the
+    # build if a DMS update changes this code.
+    package = unstable-pkgs.dux-shell.overrideAttrs (old: {
+      preBuild =
+        ''
+          chmod -R u+w ../quickshell
+          substituteInPlace ../quickshell/Common/OutputModel.js \
+            --replace-fail 'return compositor !== "hyprland";' 'return true;'
+        ''
+        + old.preBuild;
+    });
     quickshell.package = unstable-pkgs.quickshell;
     systemd.enable = false;
   };

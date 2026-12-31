@@ -8,52 +8,99 @@ zoom_factor = 0.25
 -- Functions
 
 --[[
-    Focus by direction, 'n' for next and 'p' for previous.
-    Or by number, set number to a number
-    Set move_window to true also move the focused window to the workspace.
+    Windows-style workspaces: workspace n (1..workspaces) spans all monitors.
+    Monitor k, counted from 0 left to right among the *enabled* monitors,
+    shows Hyprland workspace k*10 + n, so each monitor keeps its own windows
+    per workspace. (Not monitor IDs: disabled monitors take IDs too.)
+]]
+
+-- Enabled monitors, left to right (top to bottom when level).
+local function monitors_in_order()
+    local mons = hl.get_monitors()
+    table.sort(mons, function(a, b)
+        if a.x ~= b.x then return a.x < b.x end
+        return a.y < b.y
+    end)
+    return mons
+end
+
+-- The Hyprland workspace monitor k (1-based, as from ipairs) shows for n.
+local function workspace_on(k, n)
+    return tostring((k - 1) * 10 + n)
+end
+
+-- The workspace number (1..workspaces) on screen, read from the focused monitor.
+local function current_workspace()
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    local n = ws and ws.id and ws.id % 10 or 0
+    if n < 1 or n > workspaces then return 1 end
+    return n
+end
+
+-- The focused monitor: its place k in monitors_in_order(), and the monitor.
+local function focused_monitor()
+    local focused = hl.get_active_monitor()
+    for k, mon in ipairs(monitors_in_order()) do
+        if focused and mon.name == focused.name then return k, mon end
+    end
+end
+
+-- Show workspace n on every monitor; keyboard focus stays where it is.
+function show_workspace(n)
+    for k, mon in ipairs(monitors_in_order()) do
+        mon:set_workspace(workspace_on(k, n))
+    end
+end
+
+--[[
+    Switch all monitors by direction, 'n' for next and 'p' for previous, or
+    to a number. With move_window, take the focused window along (it stays on
+    its monitor); add follow = false to only send the window and stay put.
+    With this_monitor, switch only the focused monitor.
 ]]
 function focus_workspace(kwargs)
-    local direction = kwargs.direction or nil
-    local number = kwargs.number or nil
+    local direction = kwargs.direction
+    local number = kwargs.number
     local move_window = kwargs.move_window or false
-    if direction == "n" then
-        direction = "r+1"
-    elseif direction == "p" then
-        direction = "r-1"
-    elseif type(number) ~= "number" then
-        error("ws must be a number or direction")
+    local follow = kwargs.follow ~= false
+    local this_monitor = kwargs.this_monitor or false
+    if direction ~= "n" and direction ~= "p" and type(number) ~= "number" then
+        error("focus_workspace: give a number, or direction 'n' or 'p'")
     end
-    return function ()
-        local cur_mon, monitors = hl.get_active_monitor().id, hl.get_monitors()
-        if move_window then
-            hl.dispatch(
-                hl.dsp.window.move {
-                    workspace = direction or tostring(cur_mon*10 + number)
-                }
-            )
+    return function()
+        local n = number
+        if direction == "n" then
+            n = current_workspace() % workspaces + 1
+        elseif direction == "p" then
+            n = (current_workspace() - 2) % workspaces + 1
         end
-        for i = 0, #monitors-1, 1 do
-            local mon = math.fmod(cur_mon + i + 1, #monitors)
-            local ws = direction or tostring(mon*10 + number)
-            hl.dispatch(
-                hl.dsp.focus {
-                    monitor = mon
-                }
-            )
-            hl.dispatch(
-                hl.dsp.focus {
-                    workspace = ws
-                }
-            )
+        local k, mon = focused_monitor()
+        if move_window and k then
+            hl.dispatch(hl.dsp.window.move { workspace = workspace_on(k, n), follow = follow })
+        end
+        if not follow then return end
+        if this_monitor then
+            if mon then mon:set_workspace(workspace_on(k, n)) end
+        else
+            show_workspace(n)
         end
     end
 end
+
+-- Start every monitor on workspace 1 (fires on the first frame, when the
+-- monitors exist), and give a monitor plugged in later the workspace the
+-- others show.
+hl.on("hyprland.start", function() show_workspace(1) end)
+hl.on("monitor.added", function() show_workspace(current_workspace()) end)
 
 -- General
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.kill())
 hl.bind(mainMod .. " + CTRL + SHIFT + Q", hl.dsp.exit())
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.reload_config()) -- like mango
+hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("kitten quick-access-terminal"))
 
 -- Moving Focus
 --- Windows
@@ -85,6 +132,13 @@ hl.bind(mainMod .. " + Next", focus_workspace {direction = "n"})
 hl.bind(mainMod .. " + Prior", focus_workspace {direction = "p"})
 hl.bind(mainMod .. " + CTRL + Period", focus_workspace {direction = "n"})
 hl.bind(mainMod .. " + CTRL + Comma", focus_workspace {direction = "p"})
+---- Switch only the focused monitor's workspace by number
+for ws = 1, workspaces, 1 do
+    hl.bind(mainMod .. " + CTRL + " .. tostring(math.fmod(ws, 10)), focus_workspace {
+        number = ws,
+        this_monitor = true
+    })
+end
 
 -- Moving Windows
 --- Swapping them
@@ -109,7 +163,21 @@ for ws = 1, workspaces, 1 do
         move_window = true
     })
 end
---- To monitor
+--- To the previous/next workspace, without following it
+hl.bind(mainMod .. " + ALT + Prior", focus_workspace {direction = "p", move_window = true, follow = false})
+hl.bind(mainMod .. " + ALT + Next", focus_workspace {direction = "n", move_window = true, follow = false})
+hl.bind(mainMod .. " + CTRL + ALT + Comma", focus_workspace {direction = "p", move_window = true, follow = false})
+hl.bind(mainMod .. " + CTRL + ALT + Period", focus_workspace {direction = "n", move_window = true, follow = false})
+--- To monitor (like mango's tagmon): the window lands on that monitor's
+--- part of the current workspace, and focus goes with it
+hl.bind(mainMod .. " + CTRL + SHIFT + Right", hl.dsp.window.move {monitor = "r"})
+hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move {monitor = "l"})
+hl.bind(mainMod .. " + CTRL + SHIFT + Up", hl.dsp.window.move {monitor = "u"})
+hl.bind(mainMod .. " + CTRL + SHIFT + Down", hl.dsp.window.move {monitor = "d"})
+hl.bind(mainMod .. " + CTRL + SHIFT + L", hl.dsp.window.move {monitor = "r"})
+hl.bind(mainMod .. " + CTRL + SHIFT + H", hl.dsp.window.move {monitor = "l"})
+hl.bind(mainMod .. " + CTRL + SHIFT + K", hl.dsp.window.move {monitor = "u"})
+hl.bind(mainMod .. " + CTRL + SHIFT + J", hl.dsp.window.move {monitor = "d"})
 --- Scroller consume/expel column
 hl.bind(mainMod .. " + w", hl.dsp.layout("consume_or_expel prev"))
 hl.bind(mainMod .. " + a", hl.dsp.layout("consume_or_expel prev"))
@@ -120,6 +188,22 @@ hl.bind(mainMod .. " + d", hl.dsp.layout("consume_or_expel next"))
 hl.bind(mainMod .. " + X", hl.dsp.layout("colresize +conf"))
 hl.bind(mainMod .. " + Z", hl.dsp.layout("colresize -conf"))
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+---- Resize mode: arrow keys resize the window until Escape
+hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
+hl.define_submap("resize", function()
+    local opts = { repeating = true }
+    hl.bind("Up", hl.dsp.window.resize {x = 0, y = -20, relative = true}, opts)
+    hl.bind("Down", hl.dsp.window.resize {x = 0, y = 20, relative = true}, opts)
+    hl.bind("Left", hl.dsp.window.resize {x = -20, y = 0, relative = true}, opts)
+    hl.bind("Right", hl.dsp.window.resize {x = 20, y = 0, relative = true}, opts)
+    hl.bind("Escape", hl.dsp.submap("reset"))
+end)
+--- Maximize / fullscreen
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen {mode = "maximized"})
+hl.bind(mainMod .. " + mouse:274", hl.dsp.window.fullscreen {mode = "maximized"})
+hl.bind(mainMod .. " + CTRL + SHIFT + F", hl.dsp.window.fullscreen {mode = "fullscreen"})
+---- Fake fullscreen: the app thinks it's fullscreen, the window stays put
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state {internal = 0, client = 2, action = "toggle"})
 --- Toggle floating
 hl.bind(mainMod .. " + Escape", hl.dsp.window.float {action = "toggle"})
 --- Drag windows
@@ -131,7 +215,13 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("vicinae open"))
 hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/system/run"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/clipboard/history"))
 hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/core/search-emojis"))
-hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/wm/switch-windows"))
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/wm/switch-windows"))
+
+-- Window overview (hyprwinview plugin): windows on the workspace each monitor
+-- shows. Type to filter, arrows to move, Enter to go, Escape to close.
+hl.bind(mainMod .. " + Tab", function()
+    hl.plugin.hyprwinview.overview("toggle visible-workspaces")
+end)
 
 -- DMS
 hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("dms ipc lock lock"))

@@ -1,42 +1,22 @@
-hl.monitor {
-    output = "eDP-1",
-    mode = "1920x1080@165.01401",
-    scale = 1.25
-}
-debug.disable_scale_checks = false;
-hl.monitor {
-    output = "DP-6",
-    disabled = false,
-    mode = "3440x1440@143.975006",
-    bitdepth = 9,
-    scale = 1.4,
-    position = "0x0",
-    vrr = false,
-    reserved_area = 0
-}
-hl.monitor {
-    output = "HDMI-A-2", 
-    disabled = true,
-}
-hl.monitor {
-    output = "DP-4", 
-    disabled = true
-}
-for mon = 0, #hl.get_monitors(), 1 do
-    for ws = 1, workspaces, 1 do
-        hl.workspace_rule {
-            workspace = tostring(mon*10 + ws),
-            monitor = tostring(mon)
-        }
-    end
-    hl.dispatch(
-        hl.dsp.focus {
-            monitor = tostring(mon)
-        }
-    )
-    hl.dispatch(
-        hl.dsp.focus {
-            workspace = tostring(mon*10 + 1)
-        }
-    )
-end
+-- Allow any scale
+hl.config({
+    debug = {
+        disable_scale_checks = true,
+    },
+})
+
+-- Monitors (mode, scale, position) are set in DMS's display settings, which
+-- saves them per monitor model + serial to ~/.config/hypr/dms/outputs.lua
+-- (loaded at the end of hyprland.lua). Until then, every monitor gets its
+-- preferred mode and is placed automatically.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+-- Ignore apps asking to be maximized (fixes kitty)
+hl.window_rule({
+    name = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+-- Workspaces are put on monitors by binds.lua (show_workspace), so no
+-- workspace rules: they'd have to name monitors before they exist.

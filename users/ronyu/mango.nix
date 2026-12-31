@@ -80,6 +80,9 @@
         env = [
           "WLR_RENDERER,vulkan"
           "QT_QPA_PLATFORMTHEME,qt6ct"
+          # Electron apps from nixpkgs (Spotify, ...) run as Wayland apps, see
+          # hypr/hyprland.lua
+          "NIXOS_OZONE_WL,1"
         ];
         exec_once =
           [
