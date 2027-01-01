@@ -179,7 +179,7 @@ in {
         description = "Search nixpkgs, NixOS and Home Manager options, the NixOS wiki and package version history";
         exposure = "direct";
       };
-      packages = with pkgs; [nvd nix-diff];
+      packages = with pkgs; [nvd nix-diff jq];
       instructions = ''
         This is a Nix / NixOS / Home Manager project. Read the nix skill before changing or building configuration.
         Look up options and packages with the mcp__nixos__* tools rather than from memory, and confirm the versions this flake pins with nix eval.

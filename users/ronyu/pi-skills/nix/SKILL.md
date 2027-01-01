@@ -31,8 +31,78 @@ Replace HOST with a name from `nix flake show` or `nix eval .#nixosConfiguration
 | Which package provides a program | `nix-locate -r 'bin/PROGRAM$'` |
 | Read a module's or package's source | the path from `declarations`, or `nix eval --raw .#nixosConfigurations.HOST.pkgs.foo.meta.position` |
 
-`nix eval nixpkgs#foo` uses the system's nixpkgs registry, which may differ from
-the flake's pin: go through `.#nixosConfigurations.HOST.pkgs` instead.
+## nixpkgs and nixpkgs-unstable
+
+The hosts use two nixpkgs: `nixpkgs` (the NixOS release, `pkgs`) and
+`nixpkgs-unstable` (newer packages, `unstable-pkgs` in modules). Versions differ, e.g.
+pi-coding-agent is 1.6.0 in one and 1.10.0 in the other.
+
+- `nix-shell -p foo`, `nix shell nixpkgs#foo` and `nix eval nixpkgs#foo` use the
+  running system's `nixpkgs`: the registry and `NIX_PATH` point at the exact source it was built from.
+- Nothing points at unstable, so pin it to the revision this computer uses. Get the revision
+  by input name (never from flake.lock node names like `nixpkgs_3`; they change):
+  `nix eval --raw .#nixosConfigurations.HOST._module.specialArgs.inputs.nixpkgs-unstable.rev`
+  This is what the checkout would build. It's what is running if
+  `nix eval --raw .#nixosConfigurations.HOST.config.system.nixos.revision` equals
+  `nixpkgsRevision` in `nixos-version --json`; if not, the lock changed since the last switch: tell the user.
+- Then: `nix-shell -I nixpkgs=flake:github:NixOS/nixpkgs/REV -p foo` or `nix shell github:NixOS/nixpkgs/REV#foo`
+- Evaluating in the config: `P=.#nixosConfigurations.HOST.pkgs` for nixpkgs,
+  `.#nixosConfigurations.HOST._module.specialArgs.unstable-pkgs` for unstable. These
+  include the config's overlays and allowUnfree; the registry `nixpkgs` doesn't, so an
+  unfree package needs `NIXPKGS_ALLOW_UNFREE=1` (plus `--impure` with `nix shell`).
+
+## From a program on PATH to its package, Nix code, source and docs
+
+Below, `P` is `.#nixosConfigurations.HOST.pkgs` inside the config repo, or `nixpkgs`
+elsewhere (on flake-based NixOS the `nixpkgs` registry entry is the system's pin).
+
+1. Store path: `readlink -f "$(command -v foo)"`; the package is the first four path
+   parts, `/nix/store/HASH-NAME`.
+   - If `file` says it's a script, it's a wrapper: its last `exec` line names the real
+     program; repeat on that.
+   - Setuid programs in `/run/wrappers/bin`: `nix eval --raw .#nixosConfigurations.HOST.config.security.wrappers.foo.source`
+2. Attribute name: `nix-locate --minimal -w --at-root /bin/foo` (e.g. `kitty.out` → `kitty`),
+   or guess it from NAME. Confirm `nix eval --raw P.ATTR.outPath` prints the same store
+   path. If it differs, try the unstable `P` (see above), or look for an overlay:
+   `rg -n ATTR` in the config.
+3. Nix code: `nix eval --raw P.ATTR.meta.position` gives `FILE:LINE` of its nixpkgs
+   expression, readable in the store. The nixpkgs patches: `nix eval --json P.ATTR.patches`.
+4. Derivation (the build recipe): `nix-store -q --deriver STOREPATH` names the `.drv`.
+   It's often missing when the package came from the binary cache; then use
+   `nix derivation show P.ATTR`, which works either way. Summary:
+   `nix derivation show P.ATTR | jq 'first(.. | objects | select(has("src") and has("pname"))) | {pname, version, src}'`
+5. Source:
+   - Upstream: `nix eval --json P.ATTR.src.urls` (or `.src.url`, `.src.rev`), `nix eval --raw P.ATTR.meta.homepage`
+   - The exact source nixpkgs built, fetched from the cache or upstream:
+     `nix build --no-link --print-out-paths P.ATTR.src`. It's a directory or a tarball;
+     extract a tarball into a scratch directory with `tar xf`.
+   - With nixpkgs' patches applied, in an empty scratch directory:
+     `nix print-dev-env P.ATTR > env.sh && bash -c 'source env.sh; unpackPhase; cd "$sourceRoot"; patchPhase; pwd'`
+6. Documentation:
+   - `foo --help`; `man foo` (plain text when piped); `man -w foo` shows the file.
+   - `ls STOREPATH/share/doc STOREPATH/share/info`; read info pages with `info -o - foo`.
+   - Manuals are often in separate outputs that aren't installed: `nix eval --json P.ATTR.outputs`,
+     then `nix build --no-link --print-out-paths P.ATTR.man` (or `.doc`, `.devdoc`) and
+     `man -l OUT/share/man/man1/foo.1.gz` or `ls OUT/share/doc`.
+   - Which package has a man page: `nix-locate -w /share/man/man1/foo.1.gz`
+   - Online: `meta.homepage`, `meta.changelog`.
+
+## Dependencies, both ways
+
+What it uses:
+- At run time, direct: `nix-store -q --references STOREPATH`; everything:
+  `nix-store -q --requisites STOREPATH`; as a tree: `nix-store -q --tree STOREPATH | head -50`
+- At build time, as declared: `nix eval P.ATTR.buildInputs --apply 'map (p: p.name or p)'`
+  (also `nativeBuildInputs`, `propagatedBuildInputs`); as derivations: `nix-store -q --references DRV`
+- Why A needs B: `nix why-depends A B` (run time) or `nix why-depends --derivation P.A P.B`
+  (build time; evaluates only, builds nothing)
+
+What uses it:
+- In the running system, and through what: `nix why-depends /run/current-system STOREPATH`
+  (for a flake host that isn't built yet this builds it: avoid)
+- Every store path that refers to it, garbage included: `nix-store -q --referrers STOREPATH`;
+  only live ones: `comm -12 <(nix-store -q --referrers STOREPATH | sort) <(nix-store -q --requisites /run/current-system | sort)`
+- Packages in nixpkgs that use it as an input: `rg -l -w ATTR "$(nix eval --raw P.path)/pkgs"`
 
 ## Check and build
 
