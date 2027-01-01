@@ -4,6 +4,7 @@ require("math")
 terminal = "kitty"
 mainMod = "SUPER"
 zoom_factor = 0.25
+zoom_pan_step = 20
 
 -- Functions
 
@@ -85,6 +86,19 @@ function focus_workspace(kwargs)
         else
             show_workspace(n)
         end
+    end
+end
+
+-- When zoomed, WASD pans the magnifier by moving the cursor; otherwise it
+-- performs the normal scroller consume/expel action.
+local function zoom_or_layout(dx, dy, layout_msg)
+    if hl.get_config("cursor.zoom_factor") > 1 then
+        local pos = hl.get_cursor_pos()
+        if pos then
+            hl.dispatch(hl.dsp.cursor.move({x = pos.x + dx, y = pos.y + dy}))
+        end
+    else
+        hl.dispatch(hl.dsp.layout(layout_msg))
     end
 end
 
@@ -179,10 +193,18 @@ hl.bind(mainMod .. " + CTRL + SHIFT + H", hl.dsp.window.move {monitor = "l"})
 hl.bind(mainMod .. " + CTRL + SHIFT + K", hl.dsp.window.move {monitor = "u"})
 hl.bind(mainMod .. " + CTRL + SHIFT + J", hl.dsp.window.move {monitor = "d"})
 --- Scroller consume/expel column
-hl.bind(mainMod .. " + w", hl.dsp.layout("consume_or_expel prev"))
-hl.bind(mainMod .. " + a", hl.dsp.layout("consume_or_expel prev"))
-hl.bind(mainMod .. " + s", hl.dsp.layout("consume_or_expel next"))
-hl.bind(mainMod .. " + d", hl.dsp.layout("consume_or_expel next"))
+hl.bind(mainMod .. " + w", function ()
+    zoom_or_layout(0, -zoom_pan_step, "consume_or_expel prev")
+end)
+hl.bind(mainMod .. " + a", function ()
+    zoom_or_layout(-zoom_pan_step, 0, "consume_or_expel prev")
+end)
+hl.bind(mainMod .. " + s", function ()
+    zoom_or_layout(0, zoom_pan_step, "consume_or_expel next")
+end)
+hl.bind(mainMod .. " + d", function ()
+    zoom_or_layout(zoom_pan_step, 0, "consume_or_expel next")
+end)
 -- Controlling windows
 --- Resize
 hl.bind(mainMod .. " + X", hl.dsp.layout("colresize +conf"))
@@ -200,7 +222,14 @@ hl.define_submap("resize", function()
 end)
 --- Maximize / fullscreen
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen {mode = "maximized"})
-hl.bind(mainMod .. " + mouse:274", hl.dsp.window.fullscreen {mode = "maximized"})
+hl.bind(mainMod .. " + mouse:274", function () -- mouse middle button (wheel click)
+    if hl.get_config("cursor.zoom_factor") > 1 then
+        hl.config { cursor = {zoom_factor = 1} }
+    else
+        hl.dispatch(hl.dsp.window.fullscreen {mode = "maximized"})
+    end
+end)
+
 hl.bind(mainMod .. " + CTRL + SHIFT + F", hl.dsp.window.fullscreen {mode = "fullscreen"})
 ---- Fake fullscreen: the app thinks it's fullscreen, the window stays put
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state {internal = 0, client = 2, action = "toggle"})
@@ -245,12 +274,25 @@ hl.bind("Print", hl.dsp.exec_cmd("slurp | grim -g - - | swappy -f -"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("grim - | swappy -f -"))
 
 -- Zoom
+-- Pane with mod+w/a/s/d when zoomed in
+-- Set it to 0 so every scroll tick is consumed by the bind instead of scrolling
+-- the app under the cursor.
+hl.config { binds = { scroll_event_delay = 0 } }
+-- Keep the zoom camera attached to the cursor.
+hl.config { cursor = { zoom_detached_camera = false } }
 hl.bind(mainMod .. " + 0", function ()
+    -- or mod + mouse_middle_button, see above
     hl.config { cursor = {zoom_factor = 1} }
 end)
 hl.bind(mainMod .. " + equal", function ()
     hl.config { cursor = {zoom_factor = hl.get_config("cursor.zoom_factor") + zoom_factor} }
 end)
 hl.bind(mainMod .. " + minus", function ()
+    hl.config { cursor = {zoom_factor = math.max(1, hl.get_config("cursor.zoom_factor") - zoom_factor)} }
+end)
+hl.bind(mainMod .. " + mouse_up", function ()
+    hl.config { cursor = {zoom_factor = hl.get_config("cursor.zoom_factor") + zoom_factor} }
+end)
+hl.bind(mainMod .. " + mouse_down", function ()
     hl.config { cursor = {zoom_factor = math.max(1, hl.get_config("cursor.zoom_factor") - zoom_factor)} }
 end)
