@@ -108,6 +108,14 @@ end
 hl.on("hyprland.start", function() show_workspace(1) end)
 hl.on("monitor.added", function() show_workspace(current_workspace()) end)
 
+-- Keyboard layouts
+hl.config({
+  input = {
+    kb_layout = "us,il",
+    kb_options = "grp:alt_shift_toggle",
+  },
+})
+
 -- General
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
